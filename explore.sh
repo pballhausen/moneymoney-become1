@@ -35,5 +35,7 @@ fi
 curl -sS -X POST https://api.become1.de/graphql \
   -H 'Content-Type: application/json' \
   -H "Authorization: ${ID_TOKEN}" \
+  -H 'Origin: https://app.become1.de' \
+  -H 'Referer: https://app.become1.de/' \
   --data "$(python3 -c 'import json,sys; print(json.dumps({"query": sys.argv[1]}))' "$QUERY")" \
   | python3 -m json.tool

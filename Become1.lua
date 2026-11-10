@@ -24,6 +24,7 @@ WebBanking{
 }
 
 local apiUrl      = 'https://api.become1.de/graphql'
+local appOrigin   = 'https://app.become1.de'
 local firebaseKey = 'AIzaSyCQmxu5BULN61MH-r2qCpryqas0rXkUVjE'  -- Web-API-Key des Firebase-Projekts become1-prod
 local tokenUrl    = 'https://securetoken.googleapis.com/v1/token?key=' .. firebaseKey
 
@@ -71,7 +72,11 @@ end
 local function graphql (query)
   local headers = {
     ['Authorization'] = idToken,   -- die Web-App sendet das JWT ohne "Bearer "-Präfix
-    ['Accept']        = 'application/json'
+    ['Accept']        = 'application/json',
+    -- Die API prüft den Origin gegen eine Allowlist und antwortet sonst mit
+    -- 403 INVALID_CORS_URL. Wir geben uns als die Web-App aus.
+    ['Origin']        = appOrigin,
+    ['Referer']       = appOrigin .. '/'
   }
   -- Body von Hand bauen: die Queries hier enthalten keine Anführungszeichen,
   -- Zeilenumbrüche werden zu Leerzeichen.
@@ -86,7 +91,15 @@ local function graphql (query)
           ' (' .. tostring(first['exceptionCode'] or '') .. ')')
   end
 
-  return json['data'] or {}
+  -- HTTP-Fehler (403, 401, ...) kommen nicht als GraphQL-"errors", sondern als
+  -- {"statusCode":403,"errorName":...,"message":...}. Ohne diese Prüfung würden
+  -- sie still als "keine Umsätze" durchgehen.
+  if json['data'] == nil then
+    error('become.1 API-Fehler: ' .. tostring(json['message'] or 'Antwort ohne Daten') ..
+          ' (' .. tostring(json['errorName'] or json['statusCode'] or '') .. ')')
+  end
+
+  return json['data']
 end
 
 -- Refresh-Token gegen ein frisches Firebase-ID-Token tauschen

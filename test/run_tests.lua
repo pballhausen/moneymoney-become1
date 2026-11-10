@@ -22,6 +22,12 @@ local fixtures = {
     }
   },
 
+  -- So antwortet die API ohne erlaubten Origin-Header (HTTP 403)
+  cors = {
+    statusCode = 403, path = '/graphql', method = 'POST', errorName = 'INVALID_CORS_URL',
+    message = 'Your origin is not allowed due to cors rules.'
+  },
+
   transactions = {
     data = {
       queryB1CardUserTransactions = {
@@ -60,6 +66,9 @@ function Connection ()
 
       if string.find(url, 'securetoken.googleapis.com', 1, true) then
         return 'FIXTURE:token'
+      end
+      if _G.__simulateCors then
+        return 'FIXTURE:cors'
       end
       if string.find(body or '', 'getOwnB1CardUsers', 1, true) then
         return 'FIXTURE:cardUsers'
@@ -117,6 +126,7 @@ check('Token-Request enthält grant_type',
   string.find(requests[1].body, 'grant_type=refresh_token', 1, true) ~= nil, true)
 check('GraphQL sendet ID-Token roh (ohne Bearer)',
   requests[2].headers['Authorization'], fixtures.token.id_token)
+check('GraphQL sendet Origin der Web-App', requests[2].headers['Origin'], 'https://app.become1.de')
 
 local accounts = ListAccounts({})
 check('ein Konto', #accounts, 1)
@@ -156,6 +166,14 @@ fixtures.transactions.data.queryB1CardUserTransactions = {
 }
 local other = RefreshAccount(accounts[1], nil)
 check('unbekannte Einheit wird nicht skaliert', round(other.transactions[1].amount), -42.00)
+
+-- Ein HTTP-Fehler (z.B. 403 CORS) darf nicht still als "keine Umsätze" enden.
+_G.__simulateCors = true
+local ok, err = pcall(RefreshAccount, accounts[1], nil)
+_G.__simulateCors = false
+check('HTTP-Fehler wird gemeldet', ok, false)
+check('Fehlermeldung nennt Ursache',
+  string.find(tostring(err), 'INVALID_CORS_URL', 1, true) ~= nil, true)
 
 EndSession()
 
