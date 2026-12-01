@@ -149,9 +149,9 @@ check('Händlertext als name', tx[1].name, 'SumUp  *Mama_s Haus')
 check('Händlertext als purpose', tx[1].purpose, 'SumUp  *Mama_s Haus')
 check('ID durchgereicht', tx[1].id, 'tx-1')
 
--- Saldo: gebucht = -25 + 50 = 25,00 / inkl. pending = 13,00
-check('Saldo nur gebucht', round(result.balance), 25.00)
-check('Saldo inkl. vorgemerkt', round(result.pendingBalance), 13.00)
+-- Saldo: gebucht = -25 + 50 = 25,00 / vorgemerkt = -12,00 / Saldo inkl. vorgemerkt = 13,00
+check('Saldo inkl. vorgemerkt', round(result.balance), 13.00)
+check('Summe vorgemerkt', round(result.pendingBalance), -12.00)
 
 -- Datum: 2026-11-03T08:12:00Z muss unabhängig von der lokalen Zeitzone
 -- wieder als derselbe UTC-Zeitpunkt herauskommen.

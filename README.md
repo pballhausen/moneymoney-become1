@@ -12,8 +12,10 @@ ohne Screen-Parsing, aber auch ohne Zusicherung von become.1, dass die Felder st
 - Alle Kartenbuchungen mit Datum, Händlertext und Betrag.
 - Vorgemerkte Umsätze (`isPending`) werden als nicht gebucht übergeben und erscheinen in
   MoneyMoney als vorgemerkt.
-- Saldo aus der Summe der gebuchten Buchungen, zusätzlich ein Saldo inklusive vorgemerkter
-  Umsätze. Einen eigenen Saldo-Endpunkt für Karteninhaber gibt es in der API nicht.
+- Saldo aus der Summe aller Buchungen **inklusive vorgemerkter Umsätze** — so wie das
+  verfügbare Guthaben der Prepaid-Karte. Die Summe der vorgemerkten Umsätze wird zusätzlich
+  als `pendingBalance` übergeben. Einen eigenen Saldo-Endpunkt für Karteninhaber gibt es in
+  der API nicht.
 
 ## Voraussetzungen
 

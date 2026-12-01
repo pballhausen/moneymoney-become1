@@ -222,9 +222,12 @@ function RefreshAccount (account, since)
     }
   end
 
+  -- Die Karte ist Prepaid: vorgemerkte Zahlungen sind bereits vom verfügbaren Guthaben
+  -- abgezogen. Deshalb zählen sie im Saldo (Seitenleiste) mit; pendingBalance ist laut
+  -- MoneyMoney-API die Summe der vorgemerkten Umsätze.
   return {
-    balance        = bookedBalance,
-    pendingBalance = bookedBalance + pendingBalance,
+    balance        = bookedBalance + pendingBalance,
+    pendingBalance = pendingBalance,
     transactions   = transactions
   }
 end
